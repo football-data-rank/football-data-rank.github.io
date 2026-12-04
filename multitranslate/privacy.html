@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>プライバシーポリシー — MultiTranslate</title>
+<meta name="description" content="MultiTranslate プライバシーポリシー">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/assets/icons/wc.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans+JP:wght@400;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/site.css"><script>(function(){function f(){var w=window.innerWidth;document.documentElement.style.zoom=w<390?(w/390):"";}f();window.addEventListener("resize",f);})();</script>
+</head><body><div class="narrow">
+<header class="top"><a class="back" href="/"><svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M165.66 202.34a8 8 0 0 1-11.32 11.32l-80-80a8 8 0 0 1 0-11.32l80-80a8 8 0 0 1 11.32 11.32L91.31 128Z"/></svg>BK lab</a></header>
+<div class="apphead t-mt"><img src="/assets/icons/mt.png" alt="" width="56" height="56">
+<div><div class="name">MultiTranslate</div><div class="kind">iPhone / Android</div></div></div>
+<nav class="tabs"><a href="/multitranslate/">サポート</a><a href="/multitranslate/privacy.html" aria-current=page>プライバシーポリシー</a></nav><main class="doc"><h1>MultiTranslate プライバシーポリシー</h1>
+<p class="date">最終更新日: 2026年12月4日</p>
+<p>MultiTranslate（以下「本アプリ」）は、ユーザーのプライバシーを尊重します。本ポリシーは、iPhone版・Android版の本アプリが取り扱う情報と、その利用方法を説明します。</p>
+<h2>1. 収集する情報</h2>
+<p>本アプリはアカウント登録を必要とせず、氏名・メールアドレス・電話番号・位置情報・連絡先などの個人情報を収集しません。アクセス解析SDKは使用していません。外部に送られる情報は、以下の2〜6に書いたものだけです。</p>
+<h2>2. 翻訳する文章の取り扱い</h2>
+<ul>
+  <li>翻訳のために入力された文章は、翻訳を行う目的でのみ、開発者の中継サーバー（Cloudflare社のサービス上で動作）を経由して、次の生成AIサービスへ送信されます。
+    <ul>
+      <li>「高速」モード: Anthropic社の Claude（Claude Haiku）。応答が遅い場合や失敗した場合は Google社の Gemini</li>
+      <li>「高品質」モード: Google社の Gemini。応答が遅い場合や失敗した場合は Anthropic社の Claude</li>
+      <li>上記がどちらも使えない場合: Cloudflare社の AI サービス（Workers AI）上で動く予備のAIモデル</li>
+    </ul>
+  </li>
+  <li>中継サーバーは、入力された文章・訳文を保存しません。</li>
+  <li>送信された文章は、各社の規約に従って取り扱われます（<a href="https://www.anthropic.com/legal/commercial-terms" target="_blank" rel="noopener">Anthropic 商用利用規約</a>・<a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">Anthropic プライバシーポリシー</a>・<a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener">Gemini API 利用規約</a>・<a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare プライバシーポリシー</a>）。Gemini API の無料枠では、Google社の規約により、送信内容が Google社のサービス改善に使われる場合があります。機密情報・個人情報は入力しないでください。</li>
+</ul>
+<h2>3. 通信できない時・混雑時の翻訳（端末内の翻訳）</h2>
+<ul>
+  <li><strong>iPhone版</strong>: iOS 18以降では Apple のオンデバイス翻訳を使います。文章は端末の外に送信されません。</li>
+  <li><strong>Android版</strong>: Google社の ML Kit による端末内翻訳を使います。文章は端末の中で翻訳され、外に送信されません。初めて使う言語では、翻訳用の言語データを Google社のサーバーからダウンロードします。</li>
+  <li>Android版の ML Kit は、Google社の<a href="https://developers.google.com/ml-kit/android-data-disclosure" target="_blank" rel="noopener">公開資料</a>によると、不具合の調査と利用状況の分析のために、端末の情報（メーカー・機種・OSのバージョン）、アプリの情報（パッケージ名・バージョン）、インストールごとの識別子（利用者や端末そのものを特定するためのものではありません）、処理時間などの性能情報、設定した翻訳元・翻訳先の言語、判定した言語、エラーの情報を、暗号化（HTTPS）して Google社へ送ります。同資料では、これらの情報は第三者に渡されないとされています。翻訳する文章そのものは、この送信内容に含まれていません。</li>
+</ul>
+<h2>4. 読み上げ音声</h2>
+<ul>
+  <li>読み上げボタンを押すと、まず端末に標準で入っている音声合成機能で読み上げます。この処理は、お使いのOS・音声エンジンの提供元のポリシーに従います。</li>
+  <li>同時に、より自然な音声を用意するため、読み上げる訳文が中継サーバー経由で Google社の Gemini API（音声生成）へ送信されます。作られた音声は、同じ文の再生成を避けるため、文章の内容と結び付けて中継サーバー上に最長30日間保存されることがあります。利用者を識別する情報は含まれません。</li>
+  <li>取得した音声は、次に同じ文を読み上げるとき用に、端末内にも一時的に保存されます。</li>
+</ul>
+<h2>5. 広告（iPhone版 バージョン1.0.3以降）</h2>
+<ul>
+  <li>保存できる数を増やすために、利用者が自分で選んだ時だけ、Google社の広告サービス（AdMob）の動画広告を表示します。広告を見るかどうかは任意で、見なくても翻訳などの機能はすべて使えます。</li>
+  <li>広告の表示・不正防止・効果測定のため、AdMob が端末やアプリの情報（OSの種類、アプリの情報、広告の表示や操作の記録、IPアドレスから推定されるおおよその地域、広告用の識別子など）を処理します。本アプリは、アプリをまたいだ追跡の許可（App Tracking Transparency）を求めません。詳しくは <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">Google の広告に関するポリシー</a>・<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google プライバシーポリシー</a> をご覧ください。</li>
+  <li>欧州経済領域・英国など法律で同意が必要な地域では、広告の前に Google の同意画面を表示し、その選択に従います。</li>
+</ul>
+<h2>6. 通信の記録</h2>
+<p>中継サーバーは、動作の確認と不具合の調査のため、使ったAIの種類・応答の結果・処理時間だけを記録します。入力された文章・訳文は記録しません。また、中継サーバーを提供する Cloudflare社のシステムでは、通信を届けるために接続元のIPアドレスなどの技術情報が処理され、Cloudflare社のポリシーに従って短期間記録されることがあります。</p>
+<h2>7. 端末内に保存される情報</h2>
+<p>母国語・翻訳先言語の選択・保存した翻訳・保存できる数・表示の設定は、すべてお使いの端末内にのみ保存されます。開発者がこれらの情報にアクセスすることはありません。アプリを削除すると、これらの情報も削除されます。</p>
+<h2>8. 情報の販売・共有</h2>
+<p>開発者は、利用者の情報を販売しません。2〜6に書いた送信は、翻訳・読み上げ・広告・通信を行うためだけのものです。</p>
+<h2>9. お子さまの利用</h2>
+<p>本アプリは、13歳未満のお子さまを主な対象としていません。</p>
+<h2>10. ポリシーの変更</h2>
+<p>本ポリシーは、機能の追加などに伴い改定されることがあります。重要な変更がある場合は、本ページでお知らせします。</p>
+<h2>11. お問い合わせ</h2>
+<p>本ポリシーに関するお問い合わせは、<a href="/multitranslate/">サポートページ</a>に記載の連絡先までお願いします。</p>
+</main>
+<footer class="foot"><a href="mailto:almondfish707@gmail.com"><svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M224 48H32a8 8 0 0 0-8 8v136a16 16 0 0 0 16 16h176a16 16 0 0 0 16-16V56a8 8 0 0 0-8-8m-20.57 16L128 133.15L52.57 64ZM216 192H40V74.19l82.59 75.71a8 8 0 0 0 10.82 0L216 74.19z"/></svg>almondfish707@gmail.com</a><span>© 2026 BK lab</span></footer></div></body></html>
