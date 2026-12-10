@@ -80,6 +80,16 @@ body[data-v=home] #vHome,body[data-v=det] #vDet{display:block}
 .gal.t button{aspect-ratio:9/19.5}
 .gal img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .3s}.gal img.ok{opacity:1}
 .gal .bad{display:none}
+.lb{font-size:13px;color:var(--sub);font-weight:500;margin:6px 0 12px}
+.cms{padding-bottom:24px}
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px 10px}
+.cg figure{margin:0}
+.cg button{display:block;width:100%;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:var(--sk)}
+.cg img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .3s}.cg img.ok{opacity:1}
+.cg figcaption{padding-top:6px;display:grid;gap:2px}
+.cg figcaption b{font-size:13px;font-weight:500}
+.cg figcaption span{font-size:11px;color:var(--sub)}
+.cg figcaption a{text-decoration:underline}
 .info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;padding:10px 0 4px;align-items:start}
 .box{background:var(--card);border-radius:16px;padding:6px 16px 10px}
 .box h2{font-size:12px;color:var(--sub);font-weight:500;margin:10px 0 4px}
@@ -120,12 +130,12 @@ body[data-v=home] #vHome,body[data-v=det] #vDet{display:block}
 </div></header>
 <main id="wall"></main>
 <div class="empty" id="empty"><svg class="i" viewBox="0 0 24 24" data-i="sad-circle-linear"></svg><span>見つかりません</span></div>
-<footer class="foot pad">画像は Steam ストアと App Store の公式配信から表示しています。著作権は各権利者に帰属します。</footer>
+<footer class="foot pad">画像は Wikimedia Commons（各画像の作者・ライセンスを表示）、Steam ストア、App Store の公式配信から表示しています。著作権は各権利者に帰属します。</footer>
 </div>
 <div class="view" id="vDet">
 <header class="top"><div class="bar pad"><button class="ib press" id="back" aria-label="もどる"><svg class="i" viewBox="0 0 24 24" data-i="alt-arrow-left-linear"></svg></button><span style="flex:1"></span><button class="ib press fav" id="fav" aria-label="お気に入り"></button></div></header>
 <main class="pad" id="det"></main>
-<footer class="foot pad">画像は Steam ストアと App Store の公式配信から表示しています。著作権は各権利者に帰属します。</footer>
+<footer class="foot pad">画像は Wikimedia Commons（各画像の作者・ライセンスを表示）、Steam ストア、App Store の公式配信から表示しています。著作権は各権利者に帰属します。</footer>
 </div>
 <div id="vw" role="dialog" aria-modal="true"><div class="vb"><button class="ib press" id="vx" aria-label="もどる"><svg class="i" viewBox="0 0 24 24" data-i="alt-arrow-left-linear"></svg></button><div><b id="vt"></b><small id="vsub"></small></div><span id="vn"></span></div><div id="vs"></div></div>
 <script>
@@ -141,9 +151,10 @@ let S=[],SM={},SH={};
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let favs=LS.get('atlas-fav',[]);
 const img=u=>`<img src="${esc(u)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add('ok')" onerror="var p=this.closest('.sb,button');if(p)p.classList.add('bad')">`;
-function shotsOfStyle(s,per=3){const out=[];for(const w of s.works){const rs=SH[w.n]||[];const r=rs.find(x=>x.wide)||rs[0];if(!r)continue;r.shots.slice(0,per).forEach(x=>out.push({w,r,x}))}return out}
+const cm=s=>(SH['style:'+s.id]||[]).map(x=>({w:{n:x.title},r:{src:'Wikimedia Commons',wide:x.wide},x,cm:1}));
+function shotsOfStyle(s,per=2){const out=cm(s).slice(0,5);for(const w of s.works){const rs=SH[w.n]||[];const r=rs.find(x=>x.wide)||rs[0];if(!r)continue;r.shots.slice(0,per).forEach(x=>out.push({w,r,x}))}return out}
 const allShots=w=>(SH[w.n]||[]).flatMap(r=>r.shots.map(x=>({w,r,x})));
-const hasImg=s=>s.works.some(w=>(SH[w.n]||[]).length);
+const hasImg=s=>(SH['style:'+s.id]||[]).length>0||s.works.some(w=>(SH[w.n]||[]).length);
 const byG=g=>S.filter(s=>s.g===g&&hasImg(s)).sort((a,b)=>a.y-b.y);
 const strip=s=>{const L=shotsOfStyle(s);return `<section class="st"><a class="sh pad press" href="#${s.id}"><b>${esc(s.n)}</b><small>${esc(s.yl)}</small>${ic('alt-arrow-right-linear')}</a><div class="strip"><div class="row">${L.map((o,i)=>`<button class="sb ${o.r.wide?'w':'t'}" data-s="${s.id}" data-i="${i}"><div class="im">${img(o.x.t)}</div><span>${esc(o.w.n)}</span></button>`).join('')}</div></div></section>`};
 function renderHome(list){
@@ -168,7 +179,10 @@ const gs=w=>`https://www.google.com/search?tbm=isch&q=${encodeURIComponent(w.n+(
 const su=r=>r.src==='App Store'&&AFF?`${r.url}?at=${AFF}`:r.url;
 function renderDet(s){
  const wi=s.works.filter(w=>(SH[w.n]||[]).length),wn=s.works.filter(w=>!(SH[w.n]||[]).length);
+ const C=cm(s);
  document.getElementById('det').innerHTML=`<div class="dh"><h1>${esc(s.n)}</h1><p>${esc(s.en)}・${esc(s.yl)}</p></div>
+ ${C.length?`<section class="cms"><h2 class="lb">デザイン</h2><div class="cg">${C.map((o,i)=>`<figure><button class="press" data-c="${i}">${img(o.x.t)}</button><figcaption><b>${esc(o.x.title)}</b><span>${esc(o.x.by?o.x.by+' · ':'')}${esc(o.x.lic)} · <a href="${esc(o.x.url)}" target="_blank" rel="noopener">出典</a></span></figcaption></figure>`).join('')}</div></section>`:''}
+ ${wi.length?'<h2 class="lb">ゲーム・アプリ</h2>':''}
  ${wi.map(w=>{const sh=allShots(w);const wide=sh.filter(o=>o.r.wide),tall=sh.filter(o=>!o.r.wide);const wix=s.works.indexOf(w);
   return `<article class="wk"><div class="wh"><b>${esc(w.n)}</b><small>${esc(w.y)}</small>${(SH[w.n]||[]).map(r=>`<a href="${esc(su(r))}" target="_blank" rel="noopener">${esc(r.src)}${ic('arrow-right-up-linear')}</a>`).join('')}</div>
   ${wide.length?`<div class="gal">${wide.map(o=>`<button class="press" data-w="${wix}" data-i="${sh.indexOf(o)}">${img(o.x.t)}</button>`).join('')}</div>`:''}
@@ -185,7 +199,7 @@ let dirty=0;
 document.getElementById('fav').onclick=()=>{favs=favs.includes(cur)?favs.filter(x=>x!==cur):[cur,...favs];LS.set('atlas-fav',favs);setFav(cur);dirty=1;document.getElementById('fav').animate([{transform:'scale(1)'},{transform:'scale(1.3)'},{transform:'scale(1)'}],{duration:300})};
 const vw=document.getElementById('vw'),vs=document.getElementById('vs');let vOpen=false,vList=[];
 function openViewer(list,i){vList=list;vs.innerHTML=list.map(o=>`<figure>${img(o.x.f)}</figure>`).join('');vw.classList.add('on');
- const upd=()=>{const k=Math.round(vs.scrollLeft/vs.clientWidth);const o=vList[k];if(!o)return;document.getElementById('vt').textContent=o.w.n;document.getElementById('vsub').textContent=o.r.src;document.getElementById('vn').textContent=`${k+1} / ${vList.length}`};
+ const upd=()=>{const k=Math.round(vs.scrollLeft/vs.clientWidth);const o=vList[k];if(!o)return;document.getElementById('vt').textContent=o.w.n;document.getElementById('vsub').textContent=o.cm?[o.x.by,o.x.lic].filter(Boolean).join(' · '):o.r.src;document.getElementById('vn').textContent=`${k+1} / ${vList.length}`};
  vs.onscroll=upd;requestAnimationFrame(()=>{vw.classList.add('vis');vs.scrollLeft=vs.clientWidth*i;upd()});history.pushState({vw:1},'');vOpen=true;document.body.style.overflow='hidden'}
 function closeViewer(){if(!vOpen)return;vOpen=false;vw.classList.remove('vis');setTimeout(()=>{vw.classList.remove('on');vs.innerHTML=''},200);document.body.style.overflow=''}
 document.getElementById('vx').onclick=()=>history.back();
@@ -193,6 +207,7 @@ addEventListener('popstate',()=>{if(vOpen)closeViewer()});
 addEventListener('keydown',e=>{if(!vOpen)return;if(e.key==='Escape')history.back();if(e.key==='ArrowRight')vs.scrollBy({left:vs.clientWidth,behavior:'smooth'});if(e.key==='ArrowLeft')vs.scrollBy({left:-vs.clientWidth,behavior:'smooth'})});
 document.addEventListener('click',e=>{
  const b=e.target.closest('.sb');if(b){openViewer(shotsOfStyle(SM[b.dataset.s]),+b.dataset.i);return}
+ const cc=e.target.closest('.cg button');if(cc){openViewer(cm(SM[cur]),+cc.dataset.c);return}
  const g=e.target.closest('.gal button');if(g){openViewer(allShots(SM[cur].works[+g.dataset.w]),+g.dataset.i);return}
  const c=e.target.closest('.chip');if(c){const t=c.querySelector('.tip');const done=()=>{t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1100)};try{navigator.clipboard.writeText(c.dataset.h).then(done,()=>{t.textContent=c.dataset.h;done()})}catch(_){t.textContent=c.dataset.h;done()}}
 });

@@ -73,6 +73,39 @@ async function appstore(w) {
   };
 }
 
+
+// ===== Wikimedia Commons（自由ライセンス・パブリックドメインの画像） =====
+const COMMONS = (() => { try { return JSON.parse(fs.readFileSync(new URL('commons.json', DIR))); } catch { return {}; } })();
+const STOP = new Set(['the','and','with','for','of','in','a','an','design','style','art','painting','image','photo','japanese','japan','1960s','1970s','1980s','1990s','1950s','1930s']);
+const strip = h => String(h || '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+async function commons(qs) {
+  const items = [], seen = new Set();
+  for (const q of qs) {
+    const toks = q.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').split(/[^a-z0-9]+/).filter(t => t.length >= 3 && !STOP.has(t));
+    const u = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=20'
+      + '&gsrsearch=' + encodeURIComponent(q + ' filetype:bitmap')
+      + '&prop=imageinfo|categories&clshow=!hidden&cllimit=30&iiprop=url|size|mime|extmetadata&iiurlwidth=640';
+    const r = await getJSON(u); await sleep(800);
+    let got = 0;
+    const pages = Object.values(r?.query?.pages || {}).sort((a, b) => a.index - b.index);
+    for (const p of pages) {
+      const ii = p.imageinfo?.[0]; if (!ii || seen.has(p.title)) continue;
+      if (!/jpeg|png/.test(ii.mime) || ii.width < 500 || ii.height < 300) continue;
+      const hay = (p.title + ' ' + (p.categories || []).map(c => c.title).join(' ')).toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '');
+      const hit = toks.filter(t => hay.includes(t)).length;
+      if (toks.length && hit < Math.ceil(toks.length / 2)) continue;
+      const m = ii.extmetadata || {};
+      const lic = strip(m.LicenseShortName?.value);
+      if (!lic) continue;
+      seen.add(p.title);
+      const t = ii.thumburl; const f = t.replace(/\/\d+px-/, '/1600px-');
+      items.push({ t, f: ii.width > 1600 ? f : ii.url, title: strip(m.ObjectName?.value) || p.title.replace(/^File:/, '').replace(/\.[a-z]+$/i, ''), by: strip(m.Artist?.value).slice(0, 80), lic, url: ii.descriptionurl, wide: ii.width >= ii.height });
+      if (++got >= 5) break;
+    }
+  }
+  return items.slice(0, 8);
+}
+
 const out = {};
 const force = process.env.FORCE === '1';
 let n = 0, found = 0;
@@ -91,5 +124,16 @@ for (const st of styles) for (const w of st.works) {
   if (out[key].length) found++;
   console.log(`${res.length ? 'OK ' : '-- '} ${key}  ${res.map(r => r.src + ':' + r.title).join(' / ')}`);
 }
+
+let nc = 0;
+for (const st of styles) {
+  const key = 'style:' + st.id, qs = COMMONS[st.id];
+  if (!qs) continue;
+  if (!force && prev[key] && prev[key].length) { out[key] = prev[key]; nc++; continue; }
+  try { out[key] = await commons(qs); } catch (e) { out[key] = []; console.error('commons err', st.id, e.message); }
+  if (out[key].length) nc++;
+  console.log(`${out[key].length ? 'IMG' : '---'} ${st.id}  ${out[key].map(x => x.title).slice(0, 3).join(' | ')}`);
+}
+console.log(`commons: ${nc} styles with images`);
 fs.writeFileSync(new URL('shots.json', DIR), JSON.stringify(out));
 console.log(`done: ${found} works with screenshots (${n} looked up)`);
