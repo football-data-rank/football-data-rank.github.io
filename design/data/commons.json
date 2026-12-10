@@ -183,10 +183,6 @@
 "Portolan chart",
 "antique world map 17th century"
 ],
-"victorian": [
-"Victorian advertisement poster",
-"Victorian ornamental typography"
-],
 "artscrafts": [
 "William Morris textile pattern",
 "William Morris wallpaper design"
@@ -279,14 +275,6 @@
 "neon grid sunset retro",
 "1980s neon sign"
 ],
-"citypop": [
-"1980s Japanese city pop illustration pool",
-"resort pool palm trees 1980s"
-],
-"jpop90": [
-"1990s Japanese pop graphic design",
-"Shibuya 1990s street"
-],
 "graffiti": [
 "graffiti wall art",
 "graffiti lettering mural"
@@ -323,17 +311,9 @@
 "Windows 95 screenshot",
 "Mac OS 9 screenshot"
 ],
-"skeuo": [
-"skeuomorphism user interface",
-"leather texture interface"
-],
 "metro": [
 "Windows Phone Metro UI",
 "Windows 8 Start screen"
-],
-"flat": [
-"flat design illustration",
-"flat design icons"
 ],
 "material": [
 "Material Design Android",
@@ -342,10 +322,6 @@
 "materialyou": [
 "Android 12 Material You",
 "Material You theme"
-],
-"minimal": [
-"minimalist design interior white",
-"minimalist graphic design"
 ],
 "neumorph": [
 "neumorphism UI",
@@ -362,10 +338,6 @@
 "neo-brutalism web design",
 "brutalist web design"
 ],
-"bento": [
-"bento grid layout",
-"bento box Japanese food"
-],
 "devdark": [
 "Visual Studio Code dark theme",
 "code editor dark theme screenshot"
@@ -377,14 +349,6 @@
 "gradient": [
 "gradient mesh design",
 "aurora borealis"
-],
-"console": [
-"PlayStation 3 XrossMediaBar",
-"PSP XMB"
-],
-"darkvivid": [
-"dark mode user interface",
-"dark UI design"
 ],
 "handdrawn": [
 "hand-drawn sketch interface",
@@ -470,17 +434,9 @@
 "fantasy armor",
 "medieval fantasy art"
 ],
-"socialanime": [
-"anime style illustration",
-"Akihabara anime billboard"
-],
 "milhud": [
 "head-up display aircraft",
 "fighter jet HUD"
-],
-"spacesf": [
-"space station NASA interior",
-"spacecraft cockpit"
 ],
 "cleansf": [
 "futuristic white interior",
@@ -509,10 +465,6 @@
 "horror": [
 "abandoned hospital corridor",
 "horror film poster 1930s"
-],
-"noir": [
-"film noir still",
-"film noir poster"
 ],
 "mystery": [
 "detective novel cover vintage",
@@ -598,14 +550,6 @@
 "Pokémon Center store",
 "monster figures collection"
 ],
-"battleroyale": [
-"paintball arena",
-"battle royale game"
-],
-"casual": [
-"candy colorful",
-"match three puzzle"
-],
 "idol": [
 "idol concert stage lights",
 "concert light sticks audience"
@@ -617,9 +561,5 @@
 "pictogram": [
 "1964 Tokyo Olympic pictograms",
 "emergency exit sign pictogram"
-],
-"mahou": [
-"magical girl anime illustration",
-"Sailor Moon manga"
 ]
 }

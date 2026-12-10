@@ -77,6 +77,8 @@ async function appstore(w) {
 // ===== Wikimedia Commons（自由ライセンス・パブリックドメインの画像） =====
 const COMMONS = (() => { try { return JSON.parse(fs.readFileSync(new URL('commons.json', DIR))); } catch { return {}; } })();
 const STOP = new Set(['the','and','with','for','of','in','a','an','design','style','art','painting','image','photo','japanese','japan','1960s','1970s','1980s','1990s','1950s','1930s']);
+const BADT = /(dall|\bsd\b ?-|sdxl|sd1\.5|stable diffusion|midjourney|ai[- ]generated|hentai|nsfw|nude|naked|erotic|porn|sex|cosplay|straw hat)/i;
+const cleanT = t => (t.replace(/\s*(title|label) QS:.*$/, '').replace(/^(Japanese|English|Dutch|Persian|French|German):\s*/, '').replace(/^"|"$/g, '').trim() || t);
 const strip = h => String(h || '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
 async function commons(qs) {
   const items = [], seen = new Set();
@@ -95,11 +97,12 @@ async function commons(qs) {
       const hit = toks.filter(t => hay.includes(t)).length;
       if (toks.length && hit < Math.ceil(toks.length / 2)) continue;
       const m = ii.extmetadata || {};
+      if (BADT.test(p.title + ' ' + strip(m.ObjectName?.value) + ' ' + strip(m.ImageDescription?.value))) continue;
       const lic = strip(m.LicenseShortName?.value);
       if (!lic) continue;
       seen.add(p.title);
       const t = ii.thumburl; const f = t.replace(/\/\d+px-/, '/1600px-');
-      items.push({ t, f: ii.width > 1600 ? f : ii.url, title: strip(m.ObjectName?.value) || p.title.replace(/^File:/, '').replace(/\.[a-z]+$/i, ''), by: strip(m.Artist?.value).slice(0, 80), lic, url: ii.descriptionurl, wide: ii.width >= ii.height });
+      items.push({ t, f: ii.width > 1600 ? f : ii.url, title: cleanT(strip(m.ObjectName?.value) || p.title.replace(/^File:/, '').replace(/\.[a-z]+$/i, '')), by: strip(m.Artist?.value).slice(0, 80), lic, url: ii.descriptionurl, wide: ii.width >= ii.height });
       if (++got >= 5) break;
     }
   }
