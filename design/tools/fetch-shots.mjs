@@ -6,6 +6,7 @@ import fs from 'node:fs';
 const DIR = new URL('../data/', import.meta.url);
 const styles = JSON.parse(fs.readFileSync(new URL('styles.json', DIR)));
 const prev = (() => { try { return JSON.parse(fs.readFileSync(new URL('shots.json', DIR))); } catch { return {}; } })();
+const BLOCK = new Set((() => { try { return JSON.parse(fs.readFileSync(new URL('block.json', DIR))); } catch { return []; } })());
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const norm = s => s.toLowerCase().normalize('NFKC')
@@ -79,15 +80,15 @@ for (const st of styles) for (const w of st.works) {
   if (!['ゲーム', 'アプリ'].includes(w.t) || w.skip) continue;
   const key = w.n;
   if (out[key]) continue;
-  if (!force && prev[key] && prev[key].length) { out[key] = prev[key]; found++; continue; }
+  if (!force && prev[key] && prev[key].length) { out[key] = prev[key].filter(r => !BLOCK.has(key + '|' + r.src)); if (out[key].length) { found++; continue; } }
   n++;
     const res = [];
   try {
     const a = w.t === 'ゲーム' ? await steam(w) : null; if (a) res.push(a);
     const b = await appstore(w); if (b) res.push(b);
   } catch (e) { console.error('err', key, e.message); }
-  out[key] = res;
-  if (res.length) found++;
+  out[key] = res.filter(r => !BLOCK.has(key + '|' + r.src));
+  if (out[key].length) found++;
   console.log(`${res.length ? 'OK ' : '-- '} ${key}  ${res.map(r => r.src + ':' + r.title).join(' / ')}`);
 }
 fs.writeFileSync(new URL('shots.json', DIR), JSON.stringify(out));
