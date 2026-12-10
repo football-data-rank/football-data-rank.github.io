@@ -15,11 +15,14 @@ function sim(a, b) {
   a = norm(a); b = norm(b);
   if (!a || !b) return 0;
   if (a === b) return 1;
-  if (a.includes(b) || b.includes(a)) return Math.min(a.length, b.length) / Math.max(a.length, b.length) * 0.5 + 0.5;
+  if (a.includes(b) || b.includes(a)) return 0.4 + 0.6 * Math.min(a.length, b.length) / Math.max(a.length, b.length);
   const x = bigrams(a), y = bigrams(b); let hit = 0; const pool = [...y];
   for (const g of x) { const i = pool.indexOf(g); if (i >= 0) { hit++; pool.splice(i, 1); } }
   return (2 * hit) / (x.length + y.length || 1);
 }
+
+const BAD = /(soundtrack|\bost\b|dlc|season pass|pack\b|demo|art ?book|redmod|companion|コンパニオン|guide|ガイド|wiki|map\b|mapgenie|trivia|wallpaper|ステッカー|sticker|クイズ|quiz|検定|攻略|translator|言語交換)/i;
+const score = (w, name) => BAD.test(name) ? 0 : Math.max(sim(w.n, name), w.q ? sim(w.q, name) : 0);
 
 async function getJSON(url) {
   for (let i = 0; i < 3; i++) {
@@ -33,28 +36,31 @@ async function getJSON(url) {
   return null;
 }
 
-async function steam(q) {
-  const s = await getJSON(`https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(q)}&cc=jp&l=japanese`);
-  await sleep(1500);
-  const items = (s?.items || []).map(it => ({ it, sc: sim(q, it.name) })).sort((a, b) => b.sc - a.sc);
-  const best = items[0];
-  if (!best || best.sc < 0.72) return null;
+async function steam(w) {
+  const cand = new Map();
+  for (const [term, l] of [[w.n, 'japanese'], ...(w.q ? [[w.q, 'english']] : [])]) {
+    const s = await getJSON(`https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(term)}&cc=jp&l=${l}`);
+    await sleep(1500);
+    for (const it of s?.items || []) { const sc = score(w, it.name); if (!cand.has(it.id) || cand.get(it.id).sc < sc) cand.set(it.id, { it, sc }); }
+  }
+  const best = [...cand.values()].sort((a, b) => b.sc - a.sc)[0];
+  if (!best || best.sc < 0.8) return null;
   const d = await getJSON(`https://store.steampowered.com/api/appdetails?appids=${best.it.id}&l=japanese&cc=jp`);
   await sleep(1500);
   const data = d?.[best.it.id]?.data;
-  if (!data?.screenshots?.length) return null;
+  if (!data || data.type !== 'game' || !data.screenshots?.length) return null;
   return {
     src: 'Steam', title: data.name || best.it.name, url: `https://store.steampowered.com/app/${best.it.id}/`,
     shots: data.screenshots.slice(0, 8).map(x => ({ t: x.path_thumbnail, f: x.path_full })), wide: true
   };
 }
 
-async function appstore(q) {
-  const s = await getJSON(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&country=jp&entity=software&limit=8`);
+async function appstore(w) {
+  const s = await getJSON(`https://itunes.apple.com/search?term=${encodeURIComponent(w.q || w.n)}&country=jp&entity=software&limit=10`);
   await sleep(3200); // iTunes Search API は1分あたり約20回まで
-  const items = (s?.results || []).map(it => ({ it, sc: sim(q, it.trackName) })).sort((a, b) => b.sc - a.sc);
+  const items = (s?.results || []).filter(it => !/Games?\b/.test(it.primaryGenreName) || true).map(it => ({ it, sc: score(w, it.trackName) })).sort((a, b) => b.sc - a.sc);
   const best = items[0];
-  if (!best || best.sc < 0.72) return null;
+  if (!best || best.sc < 0.8) return null;
   const it = best.it;
   const shots = (it.screenshotUrls?.length ? it.screenshotUrls : it.ipadScreenshotUrls || []).slice(0, 8);
   if (!shots.length) return null;
@@ -75,11 +81,10 @@ for (const st of styles) for (const w of st.works) {
   if (out[key]) continue;
   if (!force && prev[key] && prev[key].length) { out[key] = prev[key]; found++; continue; }
   n++;
-  const q = w.q || w.n;
-  const res = [];
+    const res = [];
   try {
-    const a = w.t === 'ゲーム' ? await steam(q) : null; if (a) res.push(a);
-    const b = await appstore(q); if (b) res.push(b);
+    const a = w.t === 'ゲーム' ? await steam(w) : null; if (a) res.push(a);
+    const b = await appstore(w); if (b) res.push(b);
   } catch (e) { console.error('err', key, e.message); }
   out[key] = res;
   if (res.length) found++;

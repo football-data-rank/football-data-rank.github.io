@@ -30,7 +30,7 @@ jobs:
           node-version: '20'
       - name: スクリーンショットのURLを集める
         env:
-          FORCE: ${{ github.event.inputs.force || '0' }}
+          FORCE: ${{ github.event_name == 'push' && '1' || github.event.inputs.force || '0' }}
         run: node design/tools/fetch-shots.mjs
       - name: 変わっていればコミット
         run: |
